@@ -39,19 +39,37 @@ user_product_matrix = df.pivot_table(
     fill_value=0
 )
 
+
 # --------------------------------
 # 4. Calculate User Similarity
 # --------------------------------
 
-similarity_matrix = cosine_similarity(
-    user_product_matrix
+# Convert user-product matrix into NumPy array
+matrix = user_product_matrix.to_numpy(dtype=float)
+
+# Calculate dot product
+dot_product = np.dot(matrix, matrix.T)
+
+# Calculate magnitude of each user vector
+norms = np.linalg.norm(matrix, axis=1)
+
+# Calculate cosine similarity
+denominator = np.outer(norms, norms)
+
+similarity_matrix = np.divide(
+    dot_product,
+    denominator,
+    out=np.zeros_like(dot_product),
+    where=denominator != 0
 )
 
+# Create similarity DataFrame
 similarity_df = pd.DataFrame(
     similarity_matrix,
     index=user_product_matrix.index,
     columns=user_product_matrix.index
 )
+
 
 # --------------------------------
 # 5. Recommendation Function
